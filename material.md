@@ -1,0 +1,48 @@
+# Material
+
+- Python
+- TypeScript
+- Go
+- Bash
+- Lean 4
+- PyTorch
+- HuggingFace
+- CuPy
+- NumPy
+- SciPy
+- BioPython
+- Matplotlib
+- MCP SDK (Model Context Protocol)
+- OpenAI SDK
+- Zod
+- LanceDB
+- Docker
+- Git / GitHub
+- Linux
+- SSH
+- Railway
+- RunPod
+- Large Language Model
+- Multimodal Large Language Model
+- NeRF
+- 3DGS
+- Large Reconstruction Model
+- Diffusion
+- Agent
+- MCP
+- Skill
+- Context Engineering
+- Harness Engineering
+- Matrix Theory
+- Graph Theory
+- Number Theory
+- Group Theory
+- Manifold
+- Topology
+- Abstract Algebra
+- Differential Geometry
+- Deep Research
+- Vibe Coding
+- Vibe Researching
+- Modal
+- Daft

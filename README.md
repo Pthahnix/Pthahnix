@@ -1,3 +1,4 @@
+<!-- markdownlint-disable -->
 <p align="center">
-  <img src="./matrix-rain.svg" alt="Matrix Rain" width="100%"/>
+  <img src="./assets/matrix-rain.svg" alt="Matrix Rain" width="100%"/>
 </p>

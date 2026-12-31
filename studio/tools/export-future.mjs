@@ -1,7 +1,7 @@
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {mkdir,stat,writeFile} from 'node:fs/promises'
-import {openPage} from './browser.mjs'
+import {futureFrames,openPage} from './browser.mjs'
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const ffmpeg=process.env.FFMPEG_PATH || 'ffmpeg'
@@ -20,19 +20,18 @@ function encode(...args) {
 await mkdir(frames,{recursive:true})
 await mkdir('preview',{recursive:true})
 await mkdir('../presentations',{recursive:true})
-const {browser,page,errors}=await openPage({file:'future-work.html'})
+const {browser,page,errors}=await openPage({
+  file:'future-work.html',viewport:{width:1600,height:4800},
+})
 try {
-  const poster=await page.evaluate(()=>window.future.frame(0,'jpeg'))
-  await writeFile('preview/future-work.jpg',Buffer.from(poster,'base64'))
-  const count=rate*await page.evaluate(()=>{
-    window.future.resize(896)
-    return window.future.duration
-  })
+  await page.screenshot({path:'preview/future-work.jpg',type:'jpeg',quality:96})
+  const frame=await futureFrames(page,896)
+  const count=rate*await page.evaluate(()=>window.future.duration)
   // Sample a half-open interval. The next frame after the last is frame zero.
   for(let i=0;i<count;i++){
-    const frame=await page.evaluate(t=>window.future.frame(t),i/count)
+    const image=await frame(i/count)
     if(errors.length) throw new Error(errors[0])
-    await writeFile(frames+'/'+String(i).padStart(3,'0')+'.png',Buffer.from(frame,'base64'))
+    await writeFile(frames+'/'+String(i).padStart(3,'0')+'.png',image)
     if((i+1)%50===0) console.log('Captured',i+1,'of',count)
   }
 } finally { await browser.close() }

@@ -1,21 +1,18 @@
 import assert from 'node:assert/strict'
 import {PNG} from 'pngjs'
-import {openPage} from './browser.mjs'
+import {futureFrames,openPage} from './browser.mjs'
 
 const file='future-work.html'
 const w=896, h=3*w
 const step=1/200
-const capture=await openPage({file})
+const capture=await openPage({file,viewport:{width:w,height:h}})
 try {
   const {page}=capture
-  const info=await page.evaluate(n=>{
-    window.future.resize(n)
-    return [window.future.duration,document.fonts.size,document.fonts.status]
-  },w)
-  assert.deepEqual(info,[16,5,'loaded'])
+  const info=await page.evaluate(()=>[window.future.duration,document.fonts.status])
+  assert.deepEqual(info,[16,'loaded'])
+  const get=await futureFrames(page,w)
   async function frame(t){
-    const s=await page.evaluate(t=>window.future.frame(t),t)
-    const image=PNG.sync.read(Buffer.from(s,'base64'))
+    const image=PNG.sync.read(await get(t))
     assert.equal(image.width,w)
     assert.equal(image.height,h)
     return image.data
@@ -33,11 +30,11 @@ try {
   console.log('Endpoint error (peak, mean)',peak,total/(w*h*3))
   assert.ok(peak<=8 && total/(w*h*3)<.002,'Loop did not return to the first frame')
   const [prev,last,next,quarter,half]=await Promise.all([1-2*step,1-step,step,.25,.5].map(frame))
-  // The sky runs twice as fast as the rest of the print.
+  // The sky runs twice as fast as the margins.
   assert.ok(first.subarray(0,4*w*230).equals(half.subarray(0,4*w*230)))
   for (const [name,top,bottom] of [
-    ['Substrate',0,600],['Ouroboros',650,1560],['Library',1570,2330],
-    ['Yogsoth',2770,3570],['Future Work',4280,4740],
+    ['Substrate',0,600],['Opening',600,1600],['Body',1600,3200],
+    ['Question',3200,3950],['Closing',3950,4800],
   ]) {
     const from=Math.round(w*top/1600)*w*4, to=Math.round(w*bottom/1600)*w*4
     function distance(x,y){
@@ -49,8 +46,8 @@ try {
     const change=distance(first,quarter)
     console.log(name, 'adjacent / wrap / adjacent / 4s',...[pre,join,post,change].map(v=>v.toFixed(3)))
     assert.ok(join>.025 && change>.5, name+' is static')
-    assert.ok(join<Math.max(pre,post)*1.5+.12, name+' jumps at the seam')
-    assert.ok(join>Math.min(pre,post)*.55, name+' hesitates at the seam')
+    assert.ok(join<Math.max(pre,post)*1.15, name+' jumps at the seam')
+    assert.ok(join>Math.min(pre,post)*.85, name+' hesitates at the seam')
   }
   assert.deepEqual(capture.errors,[])
 } finally {await capture.browser.close()}
@@ -66,17 +63,34 @@ try {
   assert.equal(await label(),'Play')
   await page.keyboard.press('g')
   assert.equal((await canvas.boundingBox()).width,w)
-  await canvas.click({position:{x:42,y:120}})
+  await page.locator('header').click({position:{x:42,y:120}})
   assert.equal(await label(),'Pause')
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.waitForFunction(()=>document.querySelector('#play').getAttribute('aria-label')==='Play')
-  await page.setViewportSize({width:390,height:844})
-  assert.equal((await canvas.boundingBox()).height,1170)
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390)
-  const words=await page.locator('article').textContent()
+  await page.keyboard.press('g')
+  for(const width of [1600,1160,896,601,600,390,320]){
+    await page.setViewportSize({width,height:844})
+    const layout=await page.evaluate(()=>{
+      const article=document.querySelector('article')
+      const children=Array.from(article.children,e=>e.getBoundingClientRect())
+      const sheet=article.getBoundingClientRect()
+      return {
+        fits:document.documentElement.scrollWidth===innerWidth &&
+          children.every((rect,i)=>rect.left>=sheet.left-.1 && rect.right<=sheet.right+.1 &&
+            rect.bottom<=(children[i+1]?.top ?? sheet.bottom)+.1),
+        long:sheet.height>sheet.width*3,
+        fonts:[...new Set([...article.querySelectorAll('*')].map(e=>getComputedStyle(e).fontFamily))],
+      }
+    })
+    assert.ok(layout.fits,'Text outside its space at '+width)
+    assert.equal(layout.long,width<=600)
+    assert.equal(layout.fonts.length,1)
+    assert.match(layout.fonts[0],/Consolas.*monospace/)
+  }
+  const words=(await page.locator('article').innerText()).replace(/\s+/g,' ')
   assert.match(words,/The future has learned to read\./)
-  assert.doesNotMatch(words,/I (build|study|research)/i)
-  assert.equal(await page.locator('h2').count(),5)
+  assert.match(words,/That question was never in the letter\./)
+  assert.doesNotMatch(words,/I (build|study|research)|yogsoth|ouroboros|ourborous|github/i)
   assert.deepEqual(await page.evaluate(()=>performance.getEntriesByType('resource')
     .filter(r=>/^https?:/.test(r.name))),[])
   assert.deepEqual(player.errors,[])

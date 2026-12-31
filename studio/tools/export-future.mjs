@@ -24,7 +24,7 @@ const {browser,page,errors}=await openPage({
   file:'future-work.html',viewport:{width:1600,height:4800},
 })
 try {
-  await page.screenshot({path:'preview/future-work.jpg',type:'jpeg',quality:96})
+  await page.screenshot({path:'preview/future-work.jpg',type:'jpeg',quality:96,fullPage:true})
   const frame=await futureFrames(page,896)
   const count=rate*await page.evaluate(()=>window.future.duration)
   // Sample a half-open interval. The next frame after the last is frame zero.

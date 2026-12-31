@@ -66,8 +66,9 @@ async function start() {
 
   if (capture) {
     main.style.width='100%'
-    resize(innerWidth,3)
-    window.future = {duration,draw,resize:n=>resize(n,3)}
+    const fit=()=>resize(innerWidth,Math.ceil(main.getBoundingClientRect().height)/innerWidth)
+    fit()
+    window.future = {duration,draw,fit}
   } else {
     const fit=()=>{
       const w=Math.min(W, Math.max(800,Math.ceil(canvas.clientWidth*devicePixelRatio/16)*16))

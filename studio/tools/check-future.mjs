@@ -70,26 +70,43 @@ try {
   await page.keyboard.press('g')
   for(const width of [1600,1160,896,601,600,390,320]){
     await page.setViewportSize({width,height:844})
-    const layout=await page.evaluate(()=>{
+    const layouts=await page.evaluate(()=>{
       const article=document.querySelector('article')
-      const children=Array.from(article.children,e=>e.getBoundingClientRect())
-      const sheet=article.getBoundingClientRect()
-      return {
-        fits:document.documentElement.scrollWidth===innerWidth &&
-          children.every((rect,i)=>rect.left>=sheet.left-.1 && rect.right<=sheet.right+.1 &&
-            rect.bottom<=(children[i+1]?.top ?? sheet.bottom)+.1),
-        long:sheet.height>sheet.width*3,
-        fonts:[...new Set([...article.querySelectorAll('*')].map(e=>getComputedStyle(e).fontFamily))],
+      function measure(){
+        const children=Array.from(article.children,e=>e.getBoundingClientRect())
+        const sheet=article.getBoundingClientRect()
+        return {
+          fits:document.documentElement.scrollWidth===innerWidth &&
+            children.every(rect=>rect.left>=sheet.left-.1 && rect.right<=sheet.right+.1 &&
+              rect.bottom<=sheet.bottom+.1),
+          gaps:children.slice(1).map((rect,i)=>(rect.top-children[i].bottom)/sheet.width),
+          height:sheet.height,
+          fonts:[...new Set([...article.querySelectorAll('*')].map(e=>getComputedStyle(e).fontFamily))],
+        }
       }
+      const normal=measure()
+      // Wider console glyphs wrap both the premise and the final paragraph.
+      article.style.fontSizeAdjust='ch-width .60'
+      const wrapped=measure()
+      article.style.removeProperty('font-size-adjust')
+      return [normal,wrapped]
     })
-    assert.ok(layout.fits,'Text outside its space at '+width)
-    assert.equal(layout.long,width<=600)
-    assert.equal(layout.fonts.length,1)
-    assert.match(layout.fonts[0],/Consolas.*monospace/)
+    for (const {fits,gaps,fonts} of layouts) {
+      assert.ok(fits,'Text outside its space at '+width)
+      const min=Math.min(...gaps),max=Math.max(...gaps)
+      assert.ok(min >= (width<=600 ? .099 : .064),'Insufficient gap at '+width)
+      assert.ok(max-min<.0002,'Uneven spacing at '+width)
+      assert.equal(fonts.length,1)
+      assert.match(fonts[0],/Consolas.*monospace/)
+    }
+    if (width===1160) assert.ok(layouts[1].height>layouts[0].height,'Extra lines must grow the page')
   }
   const words=(await page.locator('article').innerText()).replace(/\s+/g,' ')
   assert.match(words,/The future has learned to read\./)
   assert.match(words,/That question was never in the letter\./)
+  assert.ok(words.includes('"Further work is needed."'))
+  assert.ok(words.includes('"Did they invent it, or did you hide it in the rules?"'))
+  assert.doesNotMatch(words,/[“”]/)
   assert.doesNotMatch(words,/I (build|study|research)|yogsoth|ouroboros|ourborous|github/i)
   assert.deepEqual(await page.evaluate(()=>performance.getEntriesByType('resource')
     .filter(r=>/^https?:/.test(r.name))),[])

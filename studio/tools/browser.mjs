@@ -38,10 +38,10 @@ export async function frame(page,id,t,format='png') {
 // the HTML layout without rerasterizing the same text for every GIF frame.
 export async function futureFrames(page,width) {
   await page.setViewportSize({width,height:3*width})
-  await page.evaluate(n=>window.future.resize(n),width)
+  await page.evaluate(()=>window.future.fit())
   const style=await page.addStyleTag({content:
     ':root{background:transparent;color-scheme:light}#film{visibility:hidden}'})
-  const type=await page.screenshot({omitBackground:true})
+  const type=await page.screenshot({omitBackground:true,fullPage:true})
   await style.evaluate(el=>el.remove())
   await page.evaluate(async bytes=>{
     const image=new Image()

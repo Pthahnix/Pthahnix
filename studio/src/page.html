@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Pthahnix / Motion studies</title>
+  <style>/* styles *//* layout */</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><i></i> PTHAHNIX <span>Motion studies</span></h1>
+    <div class="actions">
+      <button id="fit" type="button" aria-pressed="false" title="按 GitHub 主页的近似宽度预览">GitHub 宽度</button>
+      <button id="full" type="button" title="全屏预览 (F)" aria-label="全屏预览">
+        <svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>
+      </button>
+    </div>
+  </header>
+  <section id="stage" aria-label="动画">
+    <canvas id="film" lang="en" width="1600" height="600" role="img"></canvas>
+    <div id="status" role="status">正在加载动画</div>
+  </section>
+  <div class="transport">
+    <button id="play" type="button" title="播放或暂停 (Space)" aria-label="播放或暂停">
+      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+        <path id="pauseIcon" d="M6 4h4v16H6zM14 4h4v16h-4z"/>
+        <path id="playIcon" d="M6 3l15 9-15 9z"/>
+      </svg>
+    </button>
+    <input type="range" id="seek" aria-label="时间轴" min="0" max="8000" step="1" value="0">
+    <output id="time"></output>
+    <button id="prev" type="button" title="上一版 (←)" aria-label="上一版">
+      <svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg>
+    </button>
+    <button id="next" type="button" title="下一版 (→)" aria-label="下一版">
+      <svg viewBox="0 0 24 24"><path d="M4 12h16m-7 7 7-7-7-7"/></svg>
+    </button>
+  </div>
+  <nav id="reel" aria-label="选择设计"></nav>
+  <footer><span>1 – 5　切换版本　 /　 空格　播放或暂停</span><span>THREE.JS　 /　 08 S LOOP　 /　 8 ∶ 3</span></footer>
+  <noscript>请启用 JavaScript 和 WebGL 2，或观看配套视频。</noscript>
+</main>
+<script>/* script */</script>
+<!-- licenses -->
+</body>
+</html>

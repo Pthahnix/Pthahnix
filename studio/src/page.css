@@ -1,0 +1,55 @@
+* { box-sizing:border-box }
+:root { background:#101012; color:#f6f5f1; font:500 15px Space, "Microsoft YaHei", sans-serif; --signal:#ff2645 }
+body { margin:0; display:grid; place-items:center; min-height:100svh }
+main { width:min(94vw, 1560px, max(990px, 157vh)); padding:22px 0 17px }
+button,input { font:inherit; cursor:pointer; -webkit-tap-highlight-color: transparent }
+button { color:inherit; background:none; padding:0; border:0; display:inline-flex; justify-content:center; align-items:center; border-radius:4px }
+button:focus-visible,input:focus-visible { outline:2px solid white; outline-offset:4px }
+button:hover { color:var(--signal) }
+header,footer,.transport,.actions,h1 { display:flex; align-items:center }
+header,footer { justify-content:space-between }
+header { margin-bottom:20px }
+h1 { margin:0; font:400 19px Atlas; letter-spacing:-.6px; gap:15px }
+h1 i { display:block;width:6px;height:17px;transform:skew(-22deg);background:var(--signal);box-shadow:9px 0 var(--signal),18px 0 var(--signal);margin:0 10px 0 4px }
+h1 span { border-left:1px solid #454547;padding-left:18px; font:500 13px Mono; letter-spacing:.12em; text-transform:uppercase; color:#9d9ca2 }
+.actions { gap:14px }
+#fit { font-size:13px; padding:6px 13px; border:1px solid #414144; border-radius:20px }
+#fit[aria-pressed=true] { background:white; color:#101012; border-color:white }
+button svg { width:21px;height:21px }
+svg:not([fill]) { fill:none; stroke:currentColor; stroke-width:1.65 }
+#full,.transport button { width:34px;height:34px }
+#stage { position:relative; width:100%; aspect-ratio:8 / 3; display:grid; place-items:center; background:#080809; overflow:hidden }
+#film { display:block; width:100%; height:auto; aspect-ratio:8 / 3; background:#000 }
+#stage.fit:not(:fullscreen) #film { width:min(100%,896px) }
+#stage:fullscreen { width:100vw; height:100vh; background:#000 }
+#stage:fullscreen #film { width:min(100vw, 266.6667vh) }
+#status { position:absolute; font-size:14px; color:#bdbdc3; text-align:center; padding:0 15px }
+.transport { gap:12px; padding:12px 0 20px }
+#play { margin-left:-5px }
+#play.playing #playIcon,#play:not(.playing) #pauseIcon { display:none }
+#seek { --pc:0%; min-width:30px; width:100%; flex:1;appearance:none; margin:0 4px; height:24px; background:linear-gradient(90deg,var(--signal) var(--pc),#3a393f var(--pc)) center/100% 3px no-repeat }
+#seek::-webkit-slider-thumb { appearance:none; width:11px; height:11px; border-radius:50%; background:var(--signal) }
+#seek::-moz-range-thumb { width:11px; height:11px; border-radius:50%; background:var(--signal);border:0 }
+#time { color:#c4c3c7; font:500 13px Mono; white-space:nowrap; margin:0 7px }
+#reel { display:grid; grid-template-columns:repeat(5,1fr); gap:clamp(8px,1.25vw,21px) }
+#reel button { display:block; text-align:left; transition:color .2s; color:#a8a7ad; min-width:0 }
+#reel button img { display:block; width:100%; aspect-ratio:8 / 3; background:black; outline:1px solid #323235; opacity:.67; transition:opacity .25s }
+#reel button:hover img,#reel button[aria-current=true] img { opacity:1 }
+#reel button[aria-current=true] img { outline:2px solid var(--signal) }
+#reel button[aria-current=true],#reel button:hover { color:white }
+#reel div { margin:12px 0 0; font-size:clamp(14px,1.15vw,18px) }
+#reel b { margin-right:10px; font:500 12px Mono; color:#95949a }
+#reel [aria-current=true] b { color:var(--signal) }
+footer { margin-top:24px; border-top:1px solid #2b2b30; padding-top:13px; color:#92929a; font:500 11px Mono, "Microsoft YaHei", sans-serif; letter-spacing:.04em }
+@media(max-width:760px) {
+  body {align-items:start}
+  main {width:95vw;padding:15px 0}
+  header {margin-bottom:13px}
+  h1 span,footer span:first-child,#fit {display:none}
+  h1 {font-size:16px}
+  .transport {gap:4px;padding:6px 0 14px}
+  #time { font-size:11px }
+  #reel {grid-template-columns:repeat(2,1fr);gap:18px 13px}
+  #reel div {margin-top:6px;font-size:13px}
+  footer {justify-content:center}
+}

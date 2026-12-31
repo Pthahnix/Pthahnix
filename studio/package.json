@@ -1,0 +1,21 @@
+{
+  "name": "pthahnix-motion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/check.mjs",
+    "review": "node tools/review.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bodoni-moda": "5.2.6",
+    "@fontsource-variable/space-grotesk": "5.2.6",
+    "@fontsource/anton": "5.2.6",
+    "@fontsource/archivo-black": "5.2.6",
+    "@fontsource/ibm-plex-mono": "5.2.6",
+    "esbuild": "0.25.10",
+    "playwright-core": "1.66.1",
+    "pngjs": "7.0.0",
+    "three": "0.180.0"
+  }
+}

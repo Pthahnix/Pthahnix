@@ -67,7 +67,7 @@ function terrain(scene) {
   scene.add(ground)
 }
 
-export function substrate() {
+export function landscape() {
   const w=world(),{scene}=w
   screen(scene,`
     vec2 q=p-vec2(421.,46.+8.*sin(phase));
@@ -96,6 +96,11 @@ export function substrate() {
     gl_FragColor=vec4(c,1.);
   `)
   terrain(scene)
+  return w
+}
+
+export function substrate() {
+  const w=landscape(),{scene}=w
   typeLayer(scene,ctx=>{
     text(ctx,'PTHAHNIX',69,188,{font:'400 147px Atlas',width:774,tracking:-6})
   })

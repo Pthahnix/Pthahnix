@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "future": "node tools/build.mjs --future",
+    "future:test": "node tools/check-future.mjs",
+    "future:export": "node tools/export-future.mjs",
     "build": "node tools/build.mjs",
     "test": "node tools/check.mjs",
     "review": "node tools/review.mjs"

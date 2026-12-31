@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core'
 import { existsSync } from 'node:fs'
 
-export async function openPage({capture=true, viewport={width:1440,height:960}}={}) {
+export async function openPage({capture=true, viewport={width:1440,height:960},file='index.html'}={}) {
   const explicit = process.env.BROWSER_PATH
   const executablePath = explicit || [
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -19,7 +19,7 @@ export async function openPage({capture=true, viewport={width:1440,height:960}}=
       if(m.type()==='error') { console.error(m.text()); errors.push(m.text()) }
     })
     page.on('pageerror', e=>{console.error(e.message);errors.push(e.message)})
-    const url=new URL('../index.html',import.meta.url)
+    const url=new URL('../'+file,import.meta.url)
     if(capture)url.search='render'
     await page.goto(url.href)
     await page.waitForFunction(()=>document.getElementById('status').hidden,null,{timeout:25000})
